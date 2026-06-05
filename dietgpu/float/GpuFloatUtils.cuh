@@ -151,10 +151,7 @@ struct FloatTypeInfo<FloatType::kBFloat16> {
     lo <<= 16;
     uint32_t hi = nonComp;
 
-    uint32_t out;
-    asm("shf.r.clamp.b32 %0, %1, %2, %3;"
-        : "=r"(out)
-        : "r"(lo), "r"(hi), "r"(1));
+    uint32_t out = funnelShiftRight(lo, hi, 1);
     return out >>= 16;
   }
 

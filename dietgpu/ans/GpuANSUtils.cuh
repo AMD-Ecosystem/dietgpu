@@ -59,9 +59,25 @@ constexpr uint32_t kANSVersion = 0x0001;
 // multiple of bytes
 constexpr uint32_t kBlockAlignment = 16;
 
+#if defined(USE_HIP)
+// Number of rANS lane-states serialized per block in the archive. On HIP
+// multi-arch builds, this pins the on-disk header geometry to a FIXED,
+// arch-independent layout: it is the maximum wavefront width (64) regardless
+// of the device that produced or consumes the archive. A wave32 device (RDNA)
+// writes/reads only the first 32 lane-states (its kWarpSize) and leaves slots
+// 32-63 unused; a wave64 device (gfx90a) uses all 64. Keeping this constant
+// -- rather than the device-pass kWarpSize, which varies per arch in a
+// multi-arch build -- makes sizeof(ANSWarpState) and every header offset a
+// compile-time constant the host and device both agree on.
+constexpr int kMaxWarpSize = 64;
+#else
+// On CUDA, use the compile-time warp size (always 32).
+constexpr int kMaxWarpSize = kWarpSize;
+#endif
+
 struct ANSWarpState {
   // The ANS state data for this warp
-  ANSStateT warpState[kWarpSize];
+  ANSStateT warpState[kMaxWarpSize];
 };
 
 struct __align__(32) ANSCoalescedHeader {

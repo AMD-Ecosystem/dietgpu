@@ -88,11 +88,11 @@ __device__ void decodeOneWarp(
 
   // We only sometimes read a new encoded value
   bool read = state < kANSMinState;
-  auto vote = __ballot_sync(0xffffffff, read);
+  auto vote = warpBallot(read);
   // We are reading in the same order as we wrote, except by decrementing from
   // compressedOffset, so we need to count down from the highest lane in the
   // warp
-  auto prefix = __popc(vote & getLaneMaskGe());
+  auto prefix = warpPopc(vote & getLaneMaskGe());
 
   if (read) {
     // auto v = in[compressedOffset - prefix];
@@ -101,7 +101,7 @@ __device__ void decodeOneWarp(
   }
 
   // how many values we actually read from the compressed input
-  outNumRead = __popc(vote);
+  outNumRead = warpPopc(vote);
 }
 
 template <int ProbBits>
@@ -142,11 +142,11 @@ __device__ void decodeOnePartialWarp(
 
   // We only sometimes read a new encoded value
   bool read = valid && (state < kANSMinState);
-  auto vote = __ballot_sync(0xffffffff, read);
+  auto vote = warpBallot(read);
   // We are reading in the same order as we wrote, except by decrementing from
   // compressedOffset, so we need to count down from the highest lane in the
   // warp
-  auto prefix = __popc(vote & getLaneMaskGe());
+  auto prefix = warpPopc(vote & getLaneMaskGe());
 
   if (read) {
     // auto v = in[compressedOffset - prefix];
@@ -155,7 +155,7 @@ __device__ void decodeOnePartialWarp(
   }
 
   // how many values we actually read from the compressed input
-  outNumRead = __popc(vote);
+  outNumRead = warpPopc(vote);
 }
 
 template <typename Writer, int ProbBits>
@@ -364,7 +364,7 @@ __global__ __launch_bounds__(128) void ansDecodeKernel(
   // warp id taking into account warps in the current block
   // do this so the compiler knows it is warp uniform
   int globalWarpId =
-      __shfl_sync(0xffffffff, (blockIdx.x * blockDim.x + tid) / kWarpSize, 0);
+      warpShflIdx((blockIdx.x * blockDim.x + tid) / kWarpSize, 0);
 
   auto warpsPerGrid = gridDim.x * Threads / kWarpSize;
   int laneId = getLaneId();

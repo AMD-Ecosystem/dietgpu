@@ -65,8 +65,8 @@ __device__ __forceinline__ uint32_t encodeOneWarp(
   ANSStateT maxStateCheck = pdf * kStateCheckMul;
   bool write = (state >= maxStateCheck);
 
-  auto vote = __ballot_sync(0xffffffff, write);
-  auto prefix = __popc(vote & getLaneMaskLt());
+  auto vote = warpBallot(write);
+  auto prefix = warpPopc(vote & getLaneMaskLt());
 
   // Some lanes wish to write out their data
   if (write) {
@@ -86,7 +86,7 @@ __device__ __forceinline__ uint32_t encodeOneWarp(
   state = div * kProbBitsMul + mod + cdf;
 
   // how many values we actually write to the compressed output
-  return __popc(vote);
+  return warpPopc(vote);
 }
 
 // Returns number of values written to the compressed output
@@ -112,8 +112,8 @@ __device__ __forceinline__ uint32_t encodeOnePartialWarp(
   ANSStateT maxStateCheck = pdf * kStateCheckMul;
   bool write = valid && (state >= maxStateCheck);
 
-  auto vote = __ballot_sync(0xffffffff, write);
-  auto prefix = __popc(vote & getLaneMaskLt());
+  auto vote = warpBallot(write);
+  auto prefix = warpPopc(vote & getLaneMaskLt());
 
   // Some lanes wish to write out their data
   if (write) {
@@ -132,7 +132,7 @@ __device__ __forceinline__ uint32_t encodeOnePartialWarp(
   state = valid ? div * kProbBitsMul + mod + cdf : state;
 
   // how many values we actually write to the compressed output
-  return __popc(vote);
+  return warpPopc(vote);
 }
 
 // Fully encode a single block of data, along with the state for that block as
@@ -318,7 +318,7 @@ __device__ void ansEncodeBlocksFull(
   auto tid = threadIdx.x;
   // so we know the block is warp uniform
   int block =
-      __shfl_sync(0xffffffff, (blockIdx.x * blockDim.x + tid) / kWarpSize, 0);
+      warpShflIdx((blockIdx.x * blockDim.x + tid) / kWarpSize, 0);
   int laneId = getLaneId();
 
   __shared__ uint4 smemLookup[kNumSymbols];
@@ -742,9 +742,18 @@ void ansEncodeBatchDevice(
   if (maxNumCompressedBlocks > 0) {
     constexpr int kThreads = 256;
 
+    // The number of warps per block (and thus the grid divisor) must match the
+    // device kernel's block = (blockIdx.x * blockDim.x + tid) / kWarpSize, where
+    // the device kWarpSize is the per-arch wavefront width. Host code cannot use
+    // the device-pass kWarpSize (it is undefined / always 32 on the host and
+    // varies per arch in a multi-arch binary), so query the runtime device warp
+    // width instead. getCurrentDeviceProperties() is the same accessor the
+    // decode launcher uses.
+    const int warpSize = getCurrentDeviceProperties().warpSize;
+
     // The grid for the full block kernel
     auto gridFull = dim3(
-        divUp((int)maxNumCompressedBlocks, kThreads / kWarpSize), numInBatch);
+        divUp((int)maxNumCompressedBlocks, kThreads / warpSize), numInBatch);
 
     // The grid for the partial block kernel; at most 1 partial block per input
     // in the batch
