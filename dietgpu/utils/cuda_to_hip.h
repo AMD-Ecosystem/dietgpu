@@ -7,7 +7,7 @@
 
 // Single CUDA-to-HIP compatibility shim for the ROCm/HIP build (USE_HIP).
 // On NVIDIA this file is a no-op include of the CUDA runtime, so the CUDA
-// build is byte-for-byte unchanged. On HIP it includes the HIP runtime and
+// build is unchanged. On HIP it includes the HIP runtime and
 // aliases the cuda* runtime spellings this project actually uses to their
 // hip* equivalents, so the source keeps its CUDA spelling everywhere except
 // the genuinely warp-width-dependent device code (guarded separately).
