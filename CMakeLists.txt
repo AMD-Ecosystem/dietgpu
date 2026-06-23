@@ -16,16 +16,12 @@ if(USE_HIP)
     set(CMAKE_CXX_STANDARD 17)
     set(CMAKE_C_STANDARD 11)
 
+    # enable_language(HIP) honors an explicit -DCMAKE_HIP_ARCHITECTURES, otherwise
+    # auto-detects the host GPU(s), and errors on a no-GPU build host. A single
+    # arch (gfx90a) or several (gfx90a;gfx1100) are both supported: the device
+    # wavefront width resolves per-arch at compile time via the __GFX*__ guards in
+    # DeviceDefs.cuh, and host code queries the runtime device warpSize.
     enable_language(HIP)
-
-    # Target arch list. A single arch (gfx90a) or several (gfx90a;gfx1100) are
-    # both supported: the device wavefront width resolves per-arch at compile
-    # time via the __GFX*__ guards in DeviceDefs.cuh, and host code queries the
-    # runtime device warpSize. A follower platform passes its own
-    # -DCMAKE_HIP_ARCHITECTURES with no source edit.
-    if(NOT DEFINED CMAKE_HIP_ARCHITECTURES OR CMAKE_HIP_ARCHITECTURES STREQUAL "")
-        set(CMAKE_HIP_ARCHITECTURES "gfx90a" CACHE STRING "HIP target arch" FORCE)
-    endif()
     message(STATUS "dietgpu HIP arch=${CMAKE_HIP_ARCHITECTURES}")
 
     # On Windows, shared libraries do not export symbols by default (unlike Linux).
