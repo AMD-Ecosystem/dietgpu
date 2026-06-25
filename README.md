@@ -63,6 +63,26 @@ git submodule update --init --recursive --jobs 0
 ```
 and try again.
 
+### Building for AMD GPUs (ROCm/HIP)
+
+DietGPU also builds for AMD GPUs with ROCm. The codec core (the generalized range-ANS entropy codec and the float split/join codec) is compiled to HIP; the NVIDIA/CUDA path is selected by default and is left unchanged. You need a ROCm install (the `hip` and `hipcub`/`rocprim` packages) on the host.
+
+Pass `-DUSE_HIP=ON` to the same CMake invocation:
+
+```shell
+cd dietgpu; mkdir build; cd build;
+cmake .. -G Ninja -DUSE_HIP=ON
+cmake --build . --target all
+```
+
+The target GPU architecture is auto-detected from the GPUs on the build host. To build for specific architectures (for example a fat binary spanning several), set them explicitly:
+
+```shell
+cmake .. -G Ninja -DUSE_HIP=ON -DCMAKE_HIP_ARCHITECTURES="gfx90a;gfx1100"
+```
+
+The codec resolves the device wavefront width (64 on CDNA, 32 on RDNA) per architecture, so a single build can target both.
+
 ## Library rationale
 
 As on-device global memory / HBM bandwidth continues to improve at a faster rate than CPU/GPU interconnect or server-to-server networking bandwidth, spending GPU compute and gmem bandwidth to save on data sent over interconnects is becoming more advantageous. DietGPU aims to target this gap.

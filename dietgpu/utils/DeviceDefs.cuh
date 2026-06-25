@@ -1,8 +1,11 @@
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
+ * Copyright (c) 2026 Advanced Micro Devices, Inc.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
+ *
+ * ROCm/HIP port author: Jeff Daily <jeff.daily@amd.com>
  */
 
 #pragma once
