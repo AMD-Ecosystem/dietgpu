@@ -46,7 +46,7 @@ def get_float_comp_timings(ts, num_runs=3):
 
         start.record()
         comp, sizes, memUsed = torch.ops.dietgpu.compress_data(
-            True, ts, tempMem, comp, sizes
+            True, ts, False, tempMem, comp, sizes
         )
         end.record()
 
@@ -73,7 +73,7 @@ def get_float_comp_timings(ts, num_runs=3):
 
         start.record()
         torch.ops.dietgpu.decompress_data(
-            True, comp_ts, out_ts, tempMem, out_status, out_sizes
+            True, comp_ts, out_ts, False, tempMem, out_status, out_sizes
         )
         end.record()
 
@@ -111,7 +111,7 @@ def get_any_comp_timings(ts, num_runs=3):
 
         start.record()
         comp, sizes, memUsed = torch.ops.dietgpu.compress_data(
-            False, ts, tempMem, comp, sizes
+            False, ts, False, tempMem, comp, sizes
         )
         end.record()
 
@@ -135,7 +135,7 @@ def get_any_comp_timings(ts, num_runs=3):
 
         start.record()
         torch.ops.dietgpu.decompress_data(
-            False, comp_ts, out_ts, tempMem, out_status, out_sizes
+            False, comp_ts, out_ts, False, tempMem, out_status, out_sizes
         )
         end.record()
 
