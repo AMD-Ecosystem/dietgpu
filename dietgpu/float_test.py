@@ -4,12 +4,13 @@
 # LICENSE file in the root directory of this source tree.
 
 # pyre-unsafe
+import os
 import random
 import unittest
 
 import torch
 
-torch.ops.load_library("//dietgpu:dietgpu")
+torch.ops.load_library(os.environ.get("DIETGPU_LIB", "//dietgpu:dietgpu"))
 
 
 def run_test(dev, ts, temp_mem=None):

@@ -83,6 +83,14 @@ cmake .. -G Ninja -DUSE_HIP=ON -DCMAKE_HIP_ARCHITECTURES="gfx90a;gfx1100"
 
 The codec resolves the device wavefront width (64 on CDNA, 32 on RDNA) per architecture, so a single build can target both.
 
+The PyTorch binding (`torch.ops.dietgpu.*`) is built when a ROCm PyTorch is found and skipped otherwise. Point `CMAKE_PREFIX_PATH` at `torch.utils.cmake_prefix_path` as in the CUDA instructions above. The Python tests and `benchmark.py` find the built library through the `DIETGPU_LIB` environment variable:
+
+```shell
+export DIETGPU_LIB=$PWD/build/lib/libdietgpu.so
+python -m unittest -v dietgpu/ans_test.py dietgpu/float_test.py
+python dietgpu/benchmark.py
+```
+
 ## Library rationale
 
 As on-device global memory / HBM bandwidth continues to improve at a faster rate than CPU/GPU interconnect or server-to-server networking bandwidth, spending GPU compute and gmem bandwidth to save on data sent over interconnects is becoming more advantageous. DietGPU aims to target this gap.

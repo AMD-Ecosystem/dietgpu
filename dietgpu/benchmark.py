@@ -7,9 +7,11 @@
 # PyTorch using the asynchronous API, as applied to floating point data
 # ~ N(0, 1)
 
+import os
+
 import torch
 
-torch.ops.load_library("//dietgpu:dietgpu")
+torch.ops.load_library(os.environ.get("DIETGPU_LIB", "//dietgpu:dietgpu"))
 dev = torch.device("cuda:0")
 
 

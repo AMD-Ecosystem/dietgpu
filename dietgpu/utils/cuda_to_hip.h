@@ -59,6 +59,7 @@
 #define cudaMemoryTypeHost hipMemoryTypeHost
 #define cudaMemcpyDefault hipMemcpyDefault
 #define cudaMemcpyDeviceToHost hipMemcpyDeviceToHost
+#define cudaMemcpyDeviceToDevice hipMemcpyDeviceToDevice
 #define cudaMemcpyHostToDevice hipMemcpyHostToDevice
 #define cudaStreamDefault hipStreamDefault
 #define cudaStreamNonBlocking hipStreamNonBlocking

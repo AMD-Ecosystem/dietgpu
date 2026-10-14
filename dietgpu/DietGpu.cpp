@@ -6,7 +6,11 @@
  */
 
 #include <ATen/ATen.h>
+#if defined(USE_HIP)
+#include <ATen/hip/HIPContext.h>
+#else
 #include <ATen/cuda/CUDAContext.h>
+#endif
 #include <glog/logging.h>
 #include <torch/types.h>
 #include <vector>
